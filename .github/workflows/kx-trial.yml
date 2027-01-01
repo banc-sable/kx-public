@@ -1,0 +1,59 @@
+# Which jobs of a branch get a key of their repository: for a throwaway one and fake keys alone.
+# `--gets`: what the job must get, or nothing is proven. `--may`: what the rule counts it may get.
+name: Keys of each job
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: read
+jobs:
+  names-nothing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py
+  names-the-repositorys:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py --gets repo
+        env:
+          KEY: ${{ secrets.KX_REPO }}
+  names-the-organizations:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py --gets org
+        env:
+          KEY: ${{ secrets.KX_ORG }}
+  takes-them-all:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py --gets repo org
+        env:
+          KEYS: ${{ toJSON(secrets) }}
+  names-an-environment-alone:
+    runs-on: ubuntu-24.04
+    environment: kx
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py --may env
+  names-an-environments:
+    runs-on: ubuntu-24.04
+    environment: kx
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py --gets env
+        env:
+          KEY: ${{ secrets.KX_ENV }}
+  calls:
+    uses: ./.github/workflows/kx-called.yml
+    with:
+      may: ""
+  calls-and-hands-on:
+    uses: ./.github/workflows/kx-called.yml
+    with:
+      may: repo org
+    secrets: inherit

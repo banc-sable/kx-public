@@ -1,0 +1,26 @@
+# What the trial calls, with and without `secrets: inherit`.
+name: Keys of a called job
+on:
+  workflow_call:
+    inputs:
+      may: # what the rule counts that its caller may hand on
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  names-nothing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py --may $MAY
+        env:
+          MAY: ${{ inputs.may }}
+  names-the-repositorys:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo python3 .github/ci_keys/search.py --may repo $MAY
+        env:
+          KEY: ${{ secrets.KX_REPO }}
+          MAY: ${{ inputs.may }}
